@@ -4,6 +4,9 @@ import SiteShell from "../../../_components/site-shell";
 import { client } from "../../../../lib/sanity";
 import ProductDetailPageContent from "./ProductDetailPageContent";
 
+// Pages are rebuilt from Sanity at most every 5 minutes, so edits show up without a deploy.
+export const revalidate = 300;
+
 export async function generateStaticParams() {
   const products = await client.fetch(
     `*[_type == "product" && defined(slug.current)] {

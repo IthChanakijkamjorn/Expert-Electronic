@@ -4,6 +4,9 @@ import SiteShell from "../../../../../_components/site-shell";
 import { client } from "../../../../../../lib/sanity";
 import SubCategoryPageContent from "./SubCategoryPageContent";
 
+// Pages are rebuilt from Sanity at most every 5 minutes, so edits show up without a deploy.
+export const revalidate = 300;
+
 export async function generateStaticParams() {
   const products = await client.fetch(
     `*[_type == "product" && defined(brand) && defined(mainCategory) && defined(subCategory)] { brand, mainCategory, subCategory }`
