@@ -19,7 +19,7 @@ export function slugToLabel(slug) {
   }
 
   return slug
-    .split('-')
+    .split(/[-\s]+/)
     .map((word) => {
       const upper = word.toUpperCase();
       if (ALWAYS_CAPS.has(upper)) return upper;

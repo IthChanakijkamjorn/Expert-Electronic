@@ -3,6 +3,7 @@ import SiteHeader from "../../../_components/site-header";
 import SiteShell from "../../../_components/site-shell";
 import { client } from "../../../../lib/sanity";
 import BrandPageContent from "./BrandPageContent";
+import { MAIN_CATEGORY, safeDecode } from "@/lib/productPaths";
 
 // Pages are rebuilt from Sanity at most every 5 minutes, so edits show up without a deploy.
 export const revalidate = 300;
@@ -23,7 +24,7 @@ async function getAllProducts() {
 
 async function getMainCategoriesForBrand(brand) {
   const products = await client.fetch(
-    `*[_type == "product" && brand == $brand] { mainCategory }`,
+    `*[_type == "product" && brand == $brand && defined(slug.current)] { "mainCategory": ${MAIN_CATEGORY} }`,
     { brand }
   );
   const counts = {};
@@ -35,7 +36,7 @@ async function getMainCategoriesForBrand(brand) {
 
 export default async function BrandPage({ params }) {
   const { brand: rawBrand } = await params;
-  const brand = decodeURIComponent(rawBrand);
+  const brand = safeDecode(rawBrand);
 
   const [counts, allProducts] = await Promise.all([
     getMainCategoriesForBrand(brand),

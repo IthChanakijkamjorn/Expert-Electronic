@@ -5,7 +5,10 @@ import Image from "next/image";
 import { useLanguage } from "@/lib/language-context";
 import { t } from "@/lib/translations";
 
-const brandLogos = {
+import { brandHref } from "@/lib/productPaths";
+
+// Fallback for brands whose logo has not been published from the back office yet.
+const localLogos = {
   BOSE: "/icons/BOSE LOGO.jpg",
   ITC: "/icons/ITC LOGO.jpg",
   WISI: "/icons/WISI LOGO.png",
@@ -13,7 +16,7 @@ const brandLogos = {
   DAHUA: "/icons/DAHUA LOGO.png",
 };
 
-export default function ProductBrandSearch({ brands, counts, playfairClassName }) {
+export default function ProductBrandSearch({ brands, counts, logos = {}, playfairClassName }) {
   const { lang } = useLanguage();
 
   if (brands.length === 0) return null;
@@ -23,7 +26,7 @@ export default function ProductBrandSearch({ brands, counts, playfairClassName }
       {brands.map((brand, index) => (
         <Link
           key={brand}
-          href={`/products/brand/${encodeURIComponent(brand)}`}
+          href={brandHref(brand)}
           className="group rounded-3xl border border-white/70 bg-white/70 p-8 shadow-[0_18px_40px_rgba(0,0,77,0.12)] transition hover:shadow-[0_24px_50px_rgba(0,0,77,0.18)] hover:-translate-y-1 animate-fade-up"
           style={{ animationDelay: `${index * 80}ms` }}
         >
@@ -39,20 +42,28 @@ export default function ProductBrandSearch({ brands, counts, playfairClassName }
                 {t.products.viewCategories[lang]} &rarr;
               </p>
             </div>
-            {brandLogos[brand] && (
-              <div className="flex-shrink-0 w-16 h-16 rounded-xl bg-white border border-[#00004d]/10 shadow-sm flex items-center justify-center overflow-hidden">
-                <Image
-                  src={brandLogos[brand]}
-                  alt={`${brand} logo`}
-                  width={56}
-                  height={56}
-                  className="object-contain"
-                />
-              </div>
-            )}
+            <BrandLogo name={brand} url={logos[brand] ?? localLogos[brand]} />
           </div>
         </Link>
       ))}
+    </div>
+  );
+}
+
+function BrandLogo({ name, url }) {
+  if (!url) {
+    return (
+      <div
+        aria-hidden="true"
+        className="flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-xl bg-[#00004d] text-2xl font-semibold text-white shadow-sm"
+      >
+        {name.charAt(0).toUpperCase()}
+      </div>
+    );
+  }
+  return (
+    <div className="flex h-16 w-16 flex-shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#00004d]/10 bg-white p-1 shadow-sm">
+      <Image src={url} alt={`${name} logo`} width={56} height={56} className="max-h-full max-w-full object-contain" />
     </div>
   );
 }

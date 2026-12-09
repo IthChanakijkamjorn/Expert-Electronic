@@ -4,6 +4,9 @@ import { playfair } from "../_components/brand-fonts";
 import { client } from "../../lib/sanity";
 import ProductsPageContent from "./_components/ProductsPageContent";
 
+// Pages are rebuilt from Sanity at most every 5 minutes, so edits show up without a deploy.
+export const revalidate = 300;
+
 async function getAllProductsData() {
   return client.fetch(
     `*[_type == "product" && defined(slug.current)] | order(brand asc, name asc) {
@@ -11,14 +14,23 @@ async function getAllProductsData() {
       name,
       "slug": slug.current,
       brand,
-      category,
+      mainCategory,
+      subCategory,
       shortDescription
     }`
   );
 }
 
+// Logos uploaded in the back office are published as "brand" documents.
+async function getBrandLogos() {
+  const rows = await client.fetch(
+    `*[_type == "brand" && defined(logo.asset)] { name, "logoUrl": logo.asset->url }`
+  );
+  return Object.fromEntries(rows.map((r) => [r.name, r.logoUrl]));
+}
+
 export default async function ProductsPage() {
-  const allProducts = await getAllProductsData();
+  const [allProducts, logos] = await Promise.all([getAllProductsData(), getBrandLogos()]);
   const counts = {};
   allProducts.forEach((p) => {
     if (p.brand) counts[p.brand] = (counts[p.brand] || 0) + 1;
@@ -32,6 +44,7 @@ export default async function ProductsPage() {
         allProducts={allProducts}
         brands={brands}
         counts={counts}
+        logos={logos}
         playfairClassName={playfair.className}
       />
     </SiteShell>

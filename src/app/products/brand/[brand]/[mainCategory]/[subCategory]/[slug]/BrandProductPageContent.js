@@ -6,6 +6,7 @@ import { t } from "@/lib/translations";
 import { playfair, inter } from "../../../../../../_components/brand-fonts";
 import ProductImageLightbox from "../../../../../_components/ProductImageLightbox";
 import { slugToLabel } from "@/lib/slugToLabel";
+import { brandHref, mainCategoryHref, subCategoryHref } from "@/lib/productPaths";
 
 function isFlatSpecs(specifications) {
   if (!specifications || specifications.length === 0) return false;
@@ -25,11 +26,11 @@ export default function BrandProductPageContent({ brand, mainCategory, subCatego
         <nav className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.3em] text-[#00004d]/60">
           <Link href="/products" className="hover:text-[#00004d]">{t.products.breadcrumbProducts[lang]}</Link>
           <span>/</span>
-          <Link href={`/products/brand/${encodeURIComponent(brand)}`} className="hover:text-[#00004d]">{brand}</Link>
+          <Link href={brandHref(brand)} className="hover:text-[#00004d]">{brand}</Link>
           <span>/</span>
-          <Link href={`/products/brand/${encodeURIComponent(brand)}/${mainCategory}`} className="hover:text-[#00004d]">{mainLabel}</Link>
+          <Link href={mainCategoryHref(brand, mainCategory)} className="hover:text-[#00004d]">{mainLabel}</Link>
           <span>/</span>
-          <Link href={`/products/brand/${encodeURIComponent(brand)}/${mainCategory}/${subCategory}`} className="hover:text-[#00004d]">{subLabel}</Link>
+          <Link href={subCategoryHref(brand, mainCategory, subCategory)} className="hover:text-[#00004d]">{subLabel}</Link>
           <span>/</span>
           <span className="text-[#00004d] truncate max-w-[160px]">{product.name}</span>
         </nav>

@@ -6,6 +6,7 @@ import { t } from "@/lib/translations";
 import { playfair } from "../../../_components/brand-fonts";
 import GlobalProductSearch from "../../_components/GlobalProductSearch";
 import { slugToLabel } from "@/lib/slugToLabel";
+import { mainCategoryHref } from "@/lib/productPaths";
 
 export default function BrandPageContent({ brand, categories, counts, allProducts }) {
   const { lang } = useLanguage();
@@ -36,7 +37,7 @@ export default function BrandPageContent({ brand, categories, counts, allProduct
           {categories.map((cat, index) => (
             <Link
               key={cat}
-              href={`/products/brand/${encodeURIComponent(brand)}/${cat}`}
+              href={mainCategoryHref(brand, cat)}
               className="group rounded-3xl border border-white/70 bg-white/70 p-8 shadow-[0_18px_40px_rgba(0,0,77,0.12)] transition hover:shadow-[0_24px_50px_rgba(0,0,77,0.18)] hover:-translate-y-1 animate-fade-up"
               style={{ animationDelay: `${index * 80}ms` }}
             >

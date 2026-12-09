@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useLanguage } from "@/lib/language-context";
 import { t } from "@/lib/translations";
 import { slugToLabel } from "../../../lib/slugToLabel";
+import { brandHref, productHref } from "@/lib/productPaths";
 
 export default function GlobalProductSearch({ allProducts }) {
   const { lang } = useLanguage();
@@ -33,7 +34,8 @@ export default function GlobalProductSearch({ allProducts }) {
       (p) =>
         p.name?.toLowerCase().includes(q) ||
         p.brand?.toLowerCase().includes(q) ||
-        p.category?.toLowerCase().includes(q)
+        p.mainCategory?.toLowerCase().includes(q) ||
+        p.subCategory?.toLowerCase().includes(q)
     ).slice(0, 8);
 
     return { brands: [...brandSet].slice(0, 4), products };
@@ -88,7 +90,7 @@ export default function GlobalProductSearch({ allProducts }) {
                   {results.brands.map((brand) => (
                     <Link
                       key={brand}
-                      href={`/products/brand/${encodeURIComponent(brand)}`}
+                      href={brandHref(brand)}
                       onClick={() => { setQuery(""); setOpen(false); }}
                       className="flex items-center gap-3 px-5 py-3 hover:bg-[#00004d]/5 transition"
                     >
@@ -116,7 +118,7 @@ export default function GlobalProductSearch({ allProducts }) {
                   {results.products.map((product) => (
                     <Link
                       key={product._id}
-                      href={`/products/brand/${encodeURIComponent(product.brand)}/${product.category}/${product.slug}`}
+                      href={productHref(product)}
                       onClick={() => { setQuery(""); setOpen(false); }}
                       className="flex items-center gap-3 px-5 py-3 hover:bg-[#00004d]/5 transition"
                     >
@@ -126,7 +128,7 @@ export default function GlobalProductSearch({ allProducts }) {
                       <div className="min-w-0">
                         <p className="truncate text-sm font-semibold text-[#15152e]">{product.name}</p>
                         <p className="text-xs text-[#00004d]/50">
-                          {product.brand}{product.category ? ` · ${slugToLabel(product.category)}` : ""}
+                          {product.brand}{product.mainCategory ? ` · ${slugToLabel(product.mainCategory)}` : ""}
                         </p>
                       </div>
                     </Link>

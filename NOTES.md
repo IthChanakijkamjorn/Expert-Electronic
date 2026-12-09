@@ -90,6 +90,8 @@ Products are managed in the back office (Expert-Electronic-Stock), which publish
 Edit the Excel files and photos/datasheets in the `studio` repo's `import/` folder, push, then run
 Back office → Products → Import. The Excel format is documented in the `studio` README and in
 `import/_TEMPLATE_products.xlsx`. Do not edit products in Sanity Studio or run the old `importProducts.js`.
+Brand logos are uploaded on the brand page in the back office and published to Sanity as `brand` documents.
+Products without a Main/Sub Category are listed under "Other" (`/products/brand/<BRAND>/other/...`).
 
 ### Category slugs (use these exact values in Excel)
 | Main Category | Slug |
