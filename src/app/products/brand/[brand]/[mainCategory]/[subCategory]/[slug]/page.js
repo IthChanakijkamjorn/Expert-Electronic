@@ -3,18 +3,19 @@ import SiteHeader from "../../../../../../_components/site-header";
 import SiteShell from "../../../../../../_components/site-shell";
 import { client } from "../../../../../../../lib/sanity";
 import BrandProductPageContent from "./BrandProductPageContent";
+import { MAIN_CATEGORY, SUB_CATEGORY, safeDecode } from "@/lib/productPaths";
 
 // Pages are rebuilt from Sanity at most every 5 minutes, so edits show up without a deploy.
 export const revalidate = 300;
 
 export async function generateStaticParams() {
   const products = await client.fetch(
-    `*[_type == "product" && defined(slug.current) && defined(brand) && defined(mainCategory) && defined(subCategory)] {
-      brand, mainCategory, subCategory, "slug": slug.current
+    `*[_type == "product" && defined(slug.current) && defined(brand)] {
+      brand, "mainCategory": ${MAIN_CATEGORY}, "subCategory": ${SUB_CATEGORY}, "slug": slug.current
     }`
   );
   return products
-    .filter((p) => p.brand && p.mainCategory && p.subCategory && p.slug)
+    .filter((p) => p.brand && p.slug)
     .map((p) => ({
       brand: encodeURIComponent(p.brand),
       mainCategory: p.mainCategory,
@@ -37,9 +38,11 @@ async function getProduct(slug) {
 }
 
 export default async function ProductPage({ params }) {
-  const { brand: rawBrand, mainCategory, subCategory, slug } = await params;
-  const brand = decodeURIComponent(rawBrand);
-  const product = await getProduct(slug);
+  const { brand: rawBrand, mainCategory: rawMain, subCategory: rawSub, slug } = await params;
+  const brand = safeDecode(rawBrand);
+  const mainCategory = safeDecode(rawMain);
+  const subCategory = safeDecode(rawSub);
+  const product = await getProduct(safeDecode(slug));
   if (!product) notFound();
 
   return (

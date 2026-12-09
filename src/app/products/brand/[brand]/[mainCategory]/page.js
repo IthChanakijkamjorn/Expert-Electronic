@@ -3,13 +3,14 @@ import SiteHeader from "../../../../_components/site-header";
 import SiteShell from "../../../../_components/site-shell";
 import { client } from "../../../../../lib/sanity";
 import MainCategoryPageContent from "./MainCategoryPageContent";
+import { MAIN_CATEGORY, SUB_CATEGORY, safeDecode } from "@/lib/productPaths";
 
 // Pages are rebuilt from Sanity at most every 5 minutes, so edits show up without a deploy.
 export const revalidate = 300;
 
 export async function generateStaticParams() {
   const products = await client.fetch(
-    `*[_type == "product" && defined(brand) && defined(mainCategory)] { brand, mainCategory }`
+    `*[_type == "product" && defined(brand) && defined(slug.current)] { brand, "mainCategory": ${MAIN_CATEGORY} }`
   );
   const seen = new Set();
   return products
@@ -32,7 +33,7 @@ async function getAllProducts() {
 
 async function getSubCategoriesForBrandAndMain(brand, mainCategory) {
   const products = await client.fetch(
-    `*[_type == "product" && brand == $brand && mainCategory == $mainCategory] { subCategory }`,
+    `*[_type == "product" && brand == $brand && ${MAIN_CATEGORY} == $mainCategory && defined(slug.current)] { "subCategory": ${SUB_CATEGORY} }`,
     { brand, mainCategory }
   );
   const counts = {};
@@ -43,8 +44,9 @@ async function getSubCategoriesForBrandAndMain(brand, mainCategory) {
 }
 
 export default async function MainCategoryPage({ params }) {
-  const { brand: rawBrand, mainCategory } = await params;
-  const brand = decodeURIComponent(rawBrand);
+  const { brand: rawBrand, mainCategory: rawMain } = await params;
+  const brand = safeDecode(rawBrand);
+  const mainCategory = safeDecode(rawMain);
 
   const [counts, allProducts] = await Promise.all([
     getSubCategoriesForBrandAndMain(brand, mainCategory),

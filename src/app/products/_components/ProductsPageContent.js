@@ -10,6 +10,7 @@ export default function ProductsPageContent({
   allProducts,
   brands,
   counts,
+  logos,
   playfairClassName,
 }) {
   const { lang } = useLanguage();
@@ -40,6 +41,7 @@ export default function ProductsPageContent({
           <ProductBrandSearch
             brands={brands}
             counts={counts}
+            logos={logos}
             playfairClassName={playfairClassName}
           />
         </div>

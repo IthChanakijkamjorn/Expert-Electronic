@@ -7,6 +7,7 @@ import { t } from "@/lib/translations";
 import { playfair } from "../../../../../_components/brand-fonts";
 import GlobalProductSearch from "../../../../_components/GlobalProductSearch";
 import { slugToLabel } from "@/lib/slugToLabel";
+import { brandHref, mainCategoryHref, productHref } from "@/lib/productPaths";
 
 export default function SubCategoryPageContent({ brand, mainCategory, subCategory, products, allProducts }) {
   const { lang } = useLanguage();
@@ -19,9 +20,9 @@ export default function SubCategoryPageContent({ brand, mainCategory, subCategor
         <nav className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.3em] text-[#00004d]/60">
           <Link href="/products" className="hover:text-[#00004d]">{t.products.breadcrumbProducts[lang]}</Link>
           <span>/</span>
-          <Link href={`/products/brand/${encodeURIComponent(brand)}`} className="hover:text-[#00004d]">{brand}</Link>
+          <Link href={brandHref(brand)} className="hover:text-[#00004d]">{brand}</Link>
           <span>/</span>
-          <Link href={`/products/brand/${encodeURIComponent(brand)}/${mainCategory}`} className="hover:text-[#00004d]">{mainLabel}</Link>
+          <Link href={mainCategoryHref(brand, mainCategory)} className="hover:text-[#00004d]">{mainLabel}</Link>
           <span>/</span>
           <span className="text-[#00004d]">{subLabel}</span>
         </nav>
@@ -42,7 +43,7 @@ export default function SubCategoryPageContent({ brand, mainCategory, subCategor
           {products.map((product, index) => (
             <Link
               key={product._id}
-              href={`/products/brand/${encodeURIComponent(brand)}/${mainCategory}/${subCategory}/${product.slug}`}
+              href={productHref(product)}
               className="group rounded-3xl border border-white/70 bg-white/70 p-5 shadow-[0_18px_40px_rgba(0,0,77,0.12)] transition hover:-translate-y-1 hover:shadow-[0_24px_50px_rgba(0,0,77,0.18)] animate-fade-up"
               style={{ animationDelay: `${index * 60}ms` }}
             >
